@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Karachiwala Bakers — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+:root{
+  --bg:#1c1c1e;--bg2:#242426;--bg3:#2a2a2c;--card:#2e2e30;
+  --border:rgba(212,168,84,0.18);--border2:rgba(212,168,84,0.35);
+  --gold:#d4a854;--gold-dark:#7a5a10;
+  --cream:#f0e8d8;--cream-dim:rgba(240,232,216,0.6);--muted:rgba(240,232,216,0.45);
+  --success:#22c55e;--danger:#ef4444;--warning:#f59e0b;--info:#3b82f6;
+  --sidebar:220px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--cream)}
+input,select,textarea,button{font-family:'Outfit',sans-serif}
+
+/* ── LOGIN PAGE ── */
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px}
+.login-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:40px;width:100%;max-width:400px}
+.login-logo{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;color:var(--gold);text-align:center;margin-bottom:6px}
+.login-logo span{color:var(--cream)}
+.login-sub{text-align:center;font-size:.82rem;color:var(--muted);margin-bottom:32px;letter-spacing:.06em;text-transform:uppercase}
+.login-form{display:flex;flex-direction:column;gap:16px}
+.login-fg label{display:block;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.login-fg input{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);color:var(--cream);font-size:.9rem;outline:none;transition:border-color .2s}
+.login-fg input:focus{border-color:var(--gold)}
+.login-fg input::placeholder{color:rgba(240,232,216,.25)}
+.login-btn{background:var(--gold);color:var(--bg);border:none;padding:13px;border-radius:8px;font-size:.9rem;font-weight:700;cursor:pointer;letter-spacing:.04em;transition:filter .2s;margin-top:4px}
+.login-btn:hover{filter:brightness(1.1)}
+.login-error{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#fca5a5;font-size:.82rem;padding:10px 14px;border-radius:7px;text-align:center;display:none}
+.login-error.show{display:block}
+.login-hint{font-size:.75rem;color:var(--muted);text-align:center;margin-top:12px}
+
+/* ── LAYOUT ── */
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+.sidebar-logo{padding:22px 20px 18px;border-bottom:1px solid var(--border)}
+.sidebar-logo-text{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700;color:var(--gold)}
+.sidebar-logo-text span{color:var(--cream)}
+.sidebar-logo-sub{font-size:.65rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+.sidebar-nav{flex:1;padding:16px 0;overflow-y:auto}
+.nav-section-label{font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:8px 20px 4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;color:var(--muted);font-size:.85rem;font-weight:500;border-left:2px solid transparent;transition:all .15s}
+.nav-item:hover{color:var(--cream);background:rgba(212,168,84,.05)}
+.nav-item.active{color:var(--gold);border-left-color:var(--gold);background:rgba(212,168,84,.08)}
+.nav-item i{font-size:18px;flex-shrink:0}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border)}
+.admin-info{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.admin-avatar{width:34px;height:34px;border-radius:50%;background:var(--gold-dark);border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:.8rem;font-weight:700;flex-shrink:0}
+.admin-name{font-size:.82rem;font-weight:500;color:var(--cream)}
+.admin-role{font-size:.72rem;color:var(--muted)}
+.logout-btn{width:100%;padding:8px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);border-radius:7px;color:#fca5a5;font-size:.8rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.logout-btn:hover{background:rgba(239,68,68,.2)}
+
+/* ── MAIN CONTENT ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;color:var(--cream)}
+.topbar-right{display:flex;align-items:center;gap:14px}
+.live-badge{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--success);background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);padding:5px 12px;border-radius:100px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--success);animation:pulse 2s infinite}
+.content{flex:1;overflow-y:auto;padding:28px}
+
+/* ── PANELS ── */
+.panel{display:none}
+.panel.active{display:block}
+
+/* ── STATS ROW ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+.stat-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.stat-card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.icon-gold{background:rgba(212,168,84,.15);color:var(--gold)}
+.icon-green{background:rgba(34,197,94,.15);color:var(--success)}
+.icon-blue{background:rgba(59,130,246,.15);color:var(--info)}
+.icon-orange{background:rgba(245,158,11,.15);color:var(--warning)}
+.stat-card-val{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:var(--cream)}
+.stat-card-lbl{font-size:.78rem;color:var(--muted);margin-top:2px}
+
+/* ── SECTION HEADER ── */
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.section-hdr h2{font-size:1.1rem;font-weight:600;color:var(--cream)}
+.add-btn-gold{display:flex;align-items:center;gap:6px;background:var(--gold);color:var(--bg);border:none;padding:9px 18px;border-radius:7px;font-size:.82rem;font-weight:700;cursor:pointer;transition:filter .2s}
+.add-btn-gold:hover{filter:brightness(1.1)}
+
+/* ── TABLE ── */
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead th{padding:12px 16px;text-align:left;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);background:var(--bg3)}
+tbody td{padding:13px 16px;font-size:.85rem;color:var(--cream-dim);border-bottom:1px solid rgba(212,168,84,.07)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(212,168,84,.03)}
+.td-img{width:44px;height:44px;border-radius:7px;object-fit:cover}
+.td-name{font-weight:500;color:var(--cream)}
+.td-price{color:var(--gold);font-weight:600}
+.td-tag{font-size:.68rem;font-weight:600;padding:3px 9px;border-radius:100px}
+.tag-bestseller{background:rgba(212,168,84,.2);color:var(--gold)}
+.tag-popular{background:rgba(59,130,246,.2);color:#93c5fd}
+.tag-new{background:rgba(34,197,94,.2);color:#86efac}
+.tag-special{background:rgba(239,68,68,.2);color:#fca5a5}
+.tag-none{background:var(--bg3);color:var(--muted)}
+.action-btns{display:flex;gap:6px}
+.action-btn{width:30px;height:30px;border-radius:6px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .15s}
+.btn-edit{background:rgba(59,130,246,.15);color:#93c5fd}
+.btn-edit:hover{background:rgba(59,130,246,.3)}
+.btn-del{background:rgba(239,68,68,.15);color:#fca5a5}
+.btn-del:hover{background:rgba(239,68,68,.3)}
+.btn-approve{background:rgba(34,197,94,.15);color:#86efac}
+.btn-approve:hover{background:rgba(34,197,94,.3)}
+
+/* ── STATUS BADGES ── */
+.status{font-size:.72rem;font-weight:600;padding:4px 10px;border-radius:100px}
+.status-pending{background:rgba(245,158,11,.2);color:#fcd34d}
+.status-confirmed{background:rgba(59,130,246,.2);color:#93c5fd}
+.status-ready{background:rgba(168,85,247,.2);color:#d8b4fe}
+.status-delivered{background:rgba(34,197,94,.2);color:#86efac}
+.status-rejected{background:rgba(239,68,68,.2);color:#fca5a5}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.show{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:100%;max-width:480px;overflow:hidden;transform:scale(.95) translateY(16px);transition:transform .25s}
+.modal-overlay.show .modal{transform:scale(1) translateY(0)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border)}
+.modal-head h3{font-size:1rem;font-weight:600;color:var(--cream)}
+.modal-close{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer}
+.modal-close:hover{color:var(--cream)}
+.modal-body{padding:22px}
+.modal-form{display:flex;flex-direction:column;gap:14px}
+.mfg{display:flex;flex-direction:column;gap:5px}
+.mfg label{font-size:.73rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.mfg input,.mfg select,.mfg textarea{padding:10px 13px;border:1px solid var(--border);border-radius:7px;background:var(--bg3);color:var(--cream);font-size:.88rem;outline:none;transition:border-color .2s}
+.mfg input:focus,.mfg select:focus,.mfg textarea:focus{border-color:var(--gold)}
+.mfg input::placeholder,.mfg textarea::placeholder{color:rgba(240,232,216,.25)}
+.mfg select option{background:var(--bg3)}
+.mfg textarea{min-height:80px;resize:vertical}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;padding:0 22px 20px}
+.modal-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-cancel{background:var(--bg3);color:var(--cream-dim);border:1px solid var(--border);padding:9px 20px;border-radius:7px;font-size:.85rem;cursor:pointer}
+.btn-save{background:var(--gold);color:var(--bg);border:none;padding:9px 20px;border-radius:7px;font-size:.85rem;font-weight:700;cursor:pointer;transition:filter .2s}
+.btn-save:hover{filter:brightness(1.1)}
+
+/* ── SETTINGS ── */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.settings-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px}
+.settings-card h3{font-size:.95rem;font-weight:600;color:var(--cream);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.settings-form{display:flex;flex-direction:column;gap:12px}
+.sfg{display:flex;flex-direction:column;gap:5px}
+.sfg label{font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.sfg input,.sfg select,.sfg textarea{padding:9px 12px;border:1px solid var(--border);border-radius:7px;background:var(--bg3);color:var(--cream);font-size:.85rem;outline:none;transition:border-color .2s}
+.sfg input:focus,.sfg select:focus{border-color:var(--gold)}
+.sfg input::placeholder{color:rgba(240,232,216,.25)}
+.save-settings-btn{background:var(--gold);color:var(--bg);border:none;padding:9px 20px;border-radius:7px;font-size:.84rem;font-weight:700;cursor:pointer;margin-top:6px;transition:filter .2s;align-self:flex-start}
+.save-settings-btn:hover{filter:brightness(1.1)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 18px;display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--cream);box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:1000;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:rgba(34,197,94,.3)}
+.toast i{font-size:18px;color:var(--success)}
+.toast.error i{color:var(--danger)}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-state i{font-size:3rem;display:block;margin-bottom:12px;opacity:.4}
+.empty-state p{font-size:.88rem}
+
+/* ── REVIEW CARD ── */
+.review-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:12px}
+.review-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.review-stars{color:var(--gold);font-size:.85rem;letter-spacing:2px}
+.review-text{font-size:.85rem;color:var(--cream-dim);line-height:1.6;font-style:italic;margin-bottom:10px}
+.review-author{font-size:.8rem;color:var(--muted)}
+.review-actions{display:flex;gap:8px;margin-top:12px}
+
+/* ── ORDER DETAIL ── */
+.order-detail{background:var(--bg3);border-radius:8px;padding:12px 14px;font-size:.82rem;color:var(--cream-dim);line-height:1.8;margin-top:8px}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .sidebar{width:60px}
+  .sidebar-logo-text,.sidebar-logo-sub,.nav-item span,.admin-info,.logout-btn span{display:none}
+  .nav-item{justify-content:center;padding:12px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .settings-grid{grid-template-columns:1fr}
+  .main{width:calc(100vw - 60px)}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN PAGE ══ -->
+<div class="login-page" id="loginPage">
+  <div class="login-box">
+    <div class="login-logo">Karachiwala <span>Bakers</span></div>
+    <div class="login-sub">Admin Panel</div>
+    <form class="login-form" onsubmit="doLogin(event)">
+      <div class="login-fg">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="admin@karachiwalabakers.com" required/>
+      </div>
+      <div class="login-fg">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Enter your password" required/>
+      </div>
+      <div class="login-error" id="loginError">Incorrect email or password. Please try again.</div>
+      <button type="submit" class="login-btn">Login to Admin Panel</button>
+    </form>
+    <p class="login-hint">Default: admin@karachiwalabakers.com / admin123<br>Change these in Settings after login.</p>
+  </div>
+</div>
+
+<!-- ══ ADMIN APP ══ -->
+<div class="app" id="adminApp" style="display:none">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-text">KB <span>Admin</span></div>
+      <div class="sidebar-logo-sub">Karachiwala Bakers</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <div class="nav-item active" onclick="showPanel('dashboard',this)"><i class="ti ti-layout-dashboard" aria-hidden="true"></i><span>Dashboard</span></div>
+
+      <div class="nav-section-label">Manage</div>
+      <div class="nav-item" onclick="showPanel('menu',this)"><i class="ti ti-cake" aria-hidden="true"></i><span>Menu & Cakes</span></div>
+      <div class="nav-item" onclick="showPanel('orders',this)"><i class="ti ti-shopping-bag" aria-hidden="true"></i><span>Orders</span></div>
+      <div class="nav-item" onclick="showPanel('reviews',this)"><i class="ti ti-star" aria-hidden="true"></i><span>Reviews</span></div>
+
+      <div class="nav-section-label">Config</div>
+      <div class="nav-item" onclick="showPanel('settings',this)"><i class="ti ti-settings" aria-hidden="true"></i><span>Settings</span></div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-info">
+        <div class="admin-avatar">KB</div>
+        <div><div class="admin-name">Admin</div><div class="admin-role">Bakery Owner</div></div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()"><i class="ti ti-logout" aria-hidden="true"></i><span>Logout</span></button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" id="pageTitle">Dashboard</div>
+      <div class="topbar-right">
+        <div class="live-badge"><span class="live-dot"></span>Live Site</div>
+        <a href="https://karachiwala-bekery-chaitu.netlify.app/" target="_blank" style="font-size:.8rem;color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(212,168,84,.3);padding-bottom:1px">View Website <i class="ti ti-external-link" aria-hidden="true"></i></a>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- ══ DASHBOARD ══ -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-card-top"><div class="stat-card-icon icon-gold"><i class="ti ti-shopping-bag" aria-hidden="true"></i></div></div><div class="stat-card-val" id="statOrders">0</div><div class="stat-card-lbl">Total Orders</div></div>
+          <div class="stat-card"><div class="stat-card-top"><div class="stat-card-icon icon-green"><i class="ti ti-check" aria-hidden="true"></i></div></div><div class="stat-card-val" id="statDelivered">0</div><div class="stat-card-lbl">Delivered</div></div>
+          <div class="stat-card"><div class="stat-card-top"><div class="stat-card-icon icon-blue"><i class="ti ti-cake" aria-hidden="true"></i></div></div><div class="stat-card-val" id="statCakes">8</div><div class="stat-card-lbl">Menu Items</div></div>
+          <div class="stat-card"><div class="stat-card-top"><div class="stat-card-icon icon-orange"><i class="ti ti-star" aria-hidden="true"></i></div></div><div class="stat-card-val" id="statReviews">0</div><div class="stat-card-lbl">Reviews</div></div>
+        </div>
+
+        <div class="section-hdr"><h2>Recent Orders</h2></div>
+        <div class="table-wrap" id="dashRecentOrders">
+          <div class="empty-state"><i class="ti ti-shopping-bag" aria-hidden="true"></i><p>No orders yet. Orders submitted from the website will appear here.</p></div>
+        </div>
+      </div>
+
+      <!-- ══ MENU PANEL ══ -->
+      <div class="panel" id="panel-menu">
+        <div class="section-hdr">
+          <h2>Menu & Cakes</h2>
+          <button class="add-btn-gold" onclick="openAddCake()"><i class="ti ti-plus" aria-hidden="true"></i> Add New Cake</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Image</th><th>Cake Name</th><th>Price</th><th>Size</th><th>Tag</th><th>Actions</th></tr></thead>
+            <tbody id="menuTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ ORDERS PANEL ══ -->
+      <div class="panel" id="panel-orders">
+        <div class="section-hdr">
+          <h2>Incoming Orders</h2>
+          <div style="display:flex;gap:8px">
+            <select id="orderFilter" onchange="renderOrders()" style="background:var(--card);border:1px solid var(--border);color:var(--cream);padding:7px 12px;border-radius:7px;font-size:.82rem;outline:none">
+              <option value="all">All Orders</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Ready">Ready</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Customer</th><th>Product</th><th>Qty</th><th>Occasion</th><th>Status</th><th>Time</th><th>Actions</th></tr></thead>
+            <tbody id="ordersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ REVIEWS PANEL ══ -->
+      <div class="panel" id="panel-reviews">
+        <div class="section-hdr">
+          <h2>Customer Reviews</h2>
+          <button class="add-btn-gold" onclick="openAddReview()"><i class="ti ti-plus" aria-hidden="true"></i> Add Review</button>
+        </div>
+        <div id="reviewsList"></div>
+      </div>
+
+      <!-- ══ SETTINGS PANEL ══ -->
+      <div class="panel" id="panel-settings">
+        <div class="settings-grid">
+
+          <div class="settings-card">
+            <h3><i class="ti ti-building-store" aria-hidden="true"></i> Bakery Info</h3>
+            <div class="settings-form">
+              <div class="sfg"><label>Bakery Name</label><input type="text" id="s-name" value="Karachiwala Bakers"/></div>
+              <div class="sfg"><label>Phone / WhatsApp</label><input type="text" id="s-phone" value="+91 96948 35650"/></div>
+              <div class="sfg"><label>Address</label><input type="text" id="s-address" value="M G Road, Sarjepura, Ahmednagar – 414001"/></div>
+              <div class="sfg"><label>Opening Hours</label><input type="text" id="s-hours" value="8:00 AM – 9:30 PM"/></div>
+              <div class="sfg"><label>Open From (hour, 24h)</label><input type="number" id="s-open" value="8" min="0" max="23"/></div>
+              <div class="sfg"><label>Close At (hour, 24h)</label><input type="number" id="s-close" value="21" min="0" max="23"/></div>
+              <button class="save-settings-btn" onclick="saveSettings()">Save Changes</button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3><i class="ti ti-lock" aria-hidden="true"></i> Admin Login</h3>
+            <div class="settings-form">
+              <div class="sfg"><label>Admin Email</label><input type="email" id="s-email" value="admin@karachiwalabakers.com"/></div>
+              <div class="sfg"><label>Current Password</label><input type="password" id="s-curpass" placeholder="Enter current password"/></div>
+              <div class="sfg"><label>New Password</label><input type="password" id="s-newpass" placeholder="Enter new password"/></div>
+              <div class="sfg"><label>Confirm New Password</label><input type="password" id="s-confpass" placeholder="Confirm new password"/></div>
+              <button class="save-settings-btn" onclick="changePassword()">Update Password</button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> Notifications</h3>
+            <div class="settings-form">
+              <div class="sfg"><label>CallMeBot Phone</label><input type="text" id="s-cbphone" value="919694835650"/></div>
+              <div class="sfg"><label>CallMeBot API Key</label><input type="text" id="s-cbkey" placeholder="Your CallMeBot API key"/></div>
+              <button class="save-settings-btn" onclick="saveNotifSettings()">Save</button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3><i class="ti ti-database" aria-hidden="true"></i> Data Management</h3>
+            <div class="settings-form">
+              <p style="font-size:.82rem;color:var(--muted);line-height:1.6">All data is stored locally in your browser. To use a real cloud database connect Firebase in Step 2.</p>
+              <button class="save-settings-btn" onclick="exportData()" style="background:var(--bg3);color:var(--cream);border:1px solid var(--border)">Export All Data (JSON)</button>
+              <button class="save-settings-btn" style="background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.2)" onclick="clearAllData()">Clear All Data</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADD/EDIT CAKE MODAL ══ -->
+<div class="modal-overlay" id="cakeModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="cakeModalTitle">Add New Cake</h3><button class="modal-close" onclick="closeModal('cakeModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="modal-form">
+        <div class="mfg"><label>Cake Name</label><input type="text" id="c-name" placeholder="e.g. Black Forest"/></div>
+        <div class="modal-row">
+          <div class="mfg"><label>Price (₹)</label><input type="number" id="c-price" placeholder="350"/></div>
+          <div class="mfg"><label>Size</label><input type="text" id="c-size" value="500gm"/></div>
+        </div>
+        <div class="mfg"><label>Description</label><textarea id="c-desc" placeholder="Describe the cake..."></textarea></div>
+        <div class="mfg"><label>Image URL (Unsplash link)</label><input type="text" id="c-img" placeholder="https://images.unsplash.com/..."/></div>
+        <div class="mfg"><label>Tag</label>
+          <select id="c-tag">
+            <option value="">None</option>
+            <option value="Bestseller">Bestseller</option>
+            <option value="Popular">Popular</option>
+            <option value="New">New</option>
+            <option value="Special">Special</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('cakeModal')">Cancel</button>
+      <button class="btn-save" onclick="saveCake()">Save Cake</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ORDER STATUS MODAL ══ -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Update Order Status</h3><button class="modal-close" onclick="closeModal('orderModal')">✕</button></div>
+    <div class="modal-body">
+      <div id="orderDetail" class="order-detail"></div>
+      <div class="mfg" style="margin-top:14px">
+        <label>Update Status</label>
+        <select id="o-status">
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Ready">Ready for Pickup/Delivery</option>
+          <option value="Delivered">Delivered</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+      </div>
+      <div class="mfg" style="margin-top:12px">
+        <label>Notes (optional)</label>
+        <textarea id="o-notes" placeholder="e.g. Will be ready by 5pm..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('orderModal')">Cancel</button>
+      <button class="btn-save" onclick="updateOrderStatus()">Update Status</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADD REVIEW MODAL ══ -->
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="reviewModalTitle">Add Review</h3><button class="modal-close" onclick="closeModal('reviewModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="modal-form">
+        <div class="modal-row">
+          <div class="mfg"><label>Customer Name</label><input type="text" id="r-name" placeholder="e.g. Rahul K."/></div>
+          <div class="mfg"><label>Rating (1-5)</label>
+            <select id="r-rating">
+              <option value="5">★★★★★ (5)</option>
+              <option value="4">★★★★☆ (4)</option>
+              <option value="3">★★★☆☆ (3)</option>
+              <option value="2">★★☆☆☆ (2)</option>
+              <option value="1">★☆☆☆☆ (1)</option>
+            </select>
+          </div>
+        </div>
+        <div class="mfg"><label>Review Text</label><textarea id="r-text" placeholder="Customer's review..."></textarea></div>
+        <div class="mfg"><label>Source</label><input type="text" id="r-source" placeholder="e.g. Google Review, Justdial"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('reviewModal')">Cancel</button>
+      <button class="btn-save" onclick="saveReview()">Save Review</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="ti ti-check" aria-hidden="true"></i><span id="toastMsg">Saved!</span></div>
+
+<script>
+// ══════════════════════════════════
+// DATA STORE (localStorage)
+// ══════════════════════════════════
+const STORE = {
+  get(key){ try{ return JSON.parse(localStorage.getItem('kb_'+key)||'null'); }catch(e){ return null; } },
+  set(key,val){ localStorage.setItem('kb_'+key, JSON.stringify(val)); },
+};
+
+// Default credentials
+const DEFAULT_EMAIL = 'admin@karachiwalabakers.com';
+const DEFAULT_PASS  = 'admin123';
+
+// Init default data
+function initData(){
+  if(!STORE.get('cakes')){
+    STORE.set('cakes',[
+      {id:1,name:'Black Forest',price:350,size:'500gm',desc:'Rich chocolate sponge with whipped cream, dark cherries and chocolate shavings.',img:'https://images.unsplash.com/photo-1611293388250-580b08c4a145?w=200&q=60',tag:'Bestseller'},
+      {id:2,name:'Dutch Truffle',price:500,size:'500gm',desc:'Indulgent dark chocolate ganache with velvety smooth layers.',img:'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=200&q=60',tag:'Popular'},
+      {id:3,name:'Pineapple',price:350,size:'500gm',desc:'Light sponge soaked in pineapple syrup with fresh cream.',img:'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=200&q=60',tag:''},
+      {id:4,name:'Red Velvet',price:480,size:'500gm',desc:'Vibrant red velvet sponge with cream cheese frosting.',img:'https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=200&q=60',tag:'Special'},
+      {id:5,name:'Chocochips',price:400,size:'500gm',desc:'Fluffy vanilla sponge studded with chocolate chips.',img:'https://images.unsplash.com/photo-1586788224331-947f68671cf1?w=200&q=60',tag:''},
+      {id:6,name:'Blue Berry',price:400,size:'500gm',desc:'Tangy blueberry compote with cream cheese.',img:'https://images.unsplash.com/photo-1464305795204-6f5bbfc7fb81?w=200&q=60',tag:''},
+      {id:7,name:'KitKat',price:450,size:'500gm',desc:'Crispy KitKat-studded chocolate cake.',img:'https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=200&q=60',tag:'New'},
+      {id:8,name:'Chocolate Oreo',price:450,size:'500gm',desc:'Decadent chocolate cake with Oreo crumble.',img:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=200&q=60',tag:''},
+    ]);
+  }
+  if(!STORE.get('orders')) STORE.set('orders',[]);
+  if(!STORE.get('reviews')) STORE.set('reviews',[
+    {id:1,name:'Yuvvraj Nawlani',rating:5,text:'Best customised cake as per requirement. Tasty and delicious flavours. Prompt service!',source:'Google Review',approved:true},
+    {id:2,name:'Rahul K.',rating:5,text:'I ordered my birthday cake — it was very good and the price is reasonable.',source:'Google Review',approved:true},
+    {id:3,name:'Anita M.',rating:5,text:'Good quality product. Birthday Cake, Cookies, Fruit Cake — all superb.',source:'Google Review',approved:true},
+  ]);
+  if(!STORE.get('credentials')) STORE.set('credentials',{email:DEFAULT_EMAIL,pass:DEFAULT_PASS});
+  if(!STORE.get('settings')) STORE.set('settings',{name:'Karachiwala Bakers',phone:'+91 96948 35650',address:'M G Road, Sarjepura, Ahmednagar – 414001',hours:'8:00 AM – 9:30 PM',openH:8,closeH:21});
+}
+
+initData();
+
+// ══════════════════════════════════
+// AUTH
+// ══════════════════════════════════
+function doLogin(e){
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  const creds = STORE.get('credentials');
+  if(email===creds.email && pass===creds.pass){
+    document.getElementById('loginPage').style.display='none';
+    document.getElementById('adminApp').style.display='flex';
+    renderAll();
+  } else {
+    document.getElementById('loginError').classList.add('show');
+    setTimeout(()=>document.getElementById('loginError').classList.remove('show'),3000);
+  }
+}
+function doLogout(){
+  document.getElementById('adminApp').style.display='none';
+  document.getElementById('loginPage').style.display='flex';
+  document.getElementById('loginEmail').value='';
+  document.getElementById('loginPass').value='';
+}
+
+// ══════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════
+const TITLES = {dashboard:'Dashboard',menu:'Menu & Cakes',orders:'Orders',reviews:'Customer Reviews',settings:'Settings'};
+function showPanel(id, el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('pageTitle').textContent = TITLES[id];
+  if(id==='orders') renderOrders();
+  if(id==='reviews') renderReviews();
+}
+
+// ══════════════════════════════════
+// RENDER ALL
+// ══════════════════════════════════
+function renderAll(){ renderDashboard(); renderMenuTable(); renderOrders(); renderReviews(); }
+
+// ══════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════
+function renderDashboard(){
+  const orders  = STORE.get('orders')||[];
+  const reviews = STORE.get('reviews')||[];
+  const cakes   = STORE.get('cakes')||[];
+  document.getElementById('statOrders').textContent    = orders.length;
+  document.getElementById('statDelivered').textContent = orders.filter(o=>o.status==='Delivered').length;
+  document.getElementById('statCakes').textContent     = cakes.length;
+  document.getElementById('statReviews').textContent   = reviews.length;
+  const recent = [...orders].reverse().slice(0,5);
+  const el = document.getElementById('dashRecentOrders');
+  if(!recent.length){ el.innerHTML='<div class="empty-state"><i class="ti ti-shopping-bag"></i><p>No orders yet. Orders submitted from the website will appear here.</p></div>'; return; }
+  el.innerHTML='<table><thead><tr><th>Customer</th><th>Product</th><th>Status</th><th>Time</th></tr></thead><tbody>'+
+    recent.map(o=>`<tr><td class="td-name">${o.name}</td><td>${o.product}</td><td><span class="status status-${o.status.toLowerCase()}">${o.status}</span></td><td style="font-size:.78rem;color:var(--muted)">${o.time||''}</td></tr>`).join('')+
+  '</tbody></table>';
+}
+
+// ══════════════════════════════════
+// MENU
+// ══════════════════════════════════
+function renderMenuTable(){
+  const cakes = STORE.get('cakes')||[];
+  const tbody = document.getElementById('menuTableBody');
+  if(!cakes.length){ tbody.innerHTML='<tr><td colspan="6"><div class="empty-state"><i class="ti ti-cake"></i><p>No cakes yet.</p></div></td></tr>'; return; }
+  tbody.innerHTML = cakes.map(c=>`
+    <tr>
+      <td><img class="td-img" src="${c.img}" alt="${c.name}" onerror="this.src='https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=100&q=40'"/></td>
+      <td class="td-name">${c.name}</td>
+      <td class="td-price">₹${c.price}</td>
+      <td style="color:var(--muted);font-size:.82rem">${c.size}</td>
+      <td><span class="td-tag ${c.tag?'tag-'+c.tag.toLowerCase():'tag-none'}">${c.tag||'—'}</span></td>
+      <td><div class="action-btns">
+        <button class="action-btn btn-edit" onclick="editCake(${c.id})" title="Edit"><i class="ti ti-edit" aria-hidden="true"></i></button>
+        <button class="action-btn btn-del" onclick="deleteCake(${c.id})" title="Delete"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </div></td>
+    </tr>`).join('');
+}
+
+let editingCakeId = null;
+function openAddCake(){ editingCakeId=null; document.getElementById('cakeModalTitle').textContent='Add New Cake'; ['c-name','c-price','c-size','c-desc','c-img','c-tag'].forEach(id=>document.getElementById(id).value=''); document.getElementById('c-size').value='500gm'; openModal('cakeModal'); }
+function editCake(id){ editingCakeId=id; const c=(STORE.get('cakes')||[]).find(x=>x.id===id); if(!c)return; document.getElementById('cakeModalTitle').textContent='Edit Cake'; document.getElementById('c-name').value=c.name; document.getElementById('c-price').value=c.price; document.getElementById('c-size').value=c.size; document.getElementById('c-desc').value=c.desc; document.getElementById('c-img').value=c.img; document.getElementById('c-tag').value=c.tag||''; openModal('cakeModal'); }
+function saveCake(){
+  const name=document.getElementById('c-name').value.trim();
+  const price=parseInt(document.getElementById('c-price').value)||0;
+  const size=document.getElementById('c-size').value.trim()||'500gm';
+  const desc=document.getElementById('c-desc').value.trim();
+  const img=document.getElementById('c-img').value.trim();
+  const tag=document.getElementById('c-tag').value;
+  if(!name||!price){ showToast('Please fill name and price','error'); return; }
+  let cakes=STORE.get('cakes')||[];
+  if(editingCakeId){ cakes=cakes.map(c=>c.id===editingCakeId?{...c,name,price,size,desc,img,tag}:c); showToast('Cake updated!'); }
+  else { const newId=Date.now(); cakes.push({id:newId,name,price,size,desc,img,tag}); showToast('Cake added!'); }
+  STORE.set('cakes',cakes); closeModal('cakeModal'); renderMenuTable(); renderDashboard();
+}
+function deleteCake(id){ if(!confirm('Delete this cake?'))return; STORE.set('cakes',(STORE.get('cakes')||[]).filter(c=>c.id!==id)); renderMenuTable(); renderDashboard(); showToast('Cake deleted'); }
+
+// ══════════════════════════════════
+// ORDERS
+// ══════════════════════════════════
+function renderOrders(){
+  const filter=document.getElementById('orderFilter').value;
+  let orders=STORE.get('orders')||[];
+  if(filter!=='all') orders=orders.filter(o=>o.status===filter);
+  orders=[...orders].reverse();
+  const tbody=document.getElementById('ordersTableBody');
+  if(!orders.length){ tbody.innerHTML='<tr><td colspan="8"><div class="empty-state"><i class="ti ti-shopping-bag"></i><p>No orders yet.</p></div></td></tr>'; return; }
+  tbody.innerHTML=orders.map(o=>`
+    <tr>
+      <td style="font-size:.75rem;color:var(--muted)">#${String(o.id).slice(-4)}</td>
+      <td><div class="td-name">${o.name}</div><div style="font-size:.75rem;color:var(--muted)">${o.phone}</div></td>
+      <td>${o.product}</td>
+      <td>${o.qty||1}</td>
+      <td style="font-size:.82rem;color:var(--muted)">${o.occasion||'—'}</td>
+      <td><span class="status status-${o.status.toLowerCase()}">${o.status}</span></td>
+      <td style="font-size:.75rem;color:var(--muted)">${o.time||'—'}</td>
+      <td><div class="action-btns">
+        <button class="action-btn btn-edit" onclick="openOrderModal(${o.id})" title="Update Status"><i class="ti ti-edit" aria-hidden="true"></i></button>
+        <button class="action-btn btn-del" onclick="deleteOrder(${o.id})" title="Delete"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </div></td>
+    </tr>`).join('');
+}
+
+let editingOrderId=null;
+function openOrderModal(id){ editingOrderId=id; const o=(STORE.get('orders')||[]).find(x=>x.id===id); if(!o)return; document.getElementById('o-status').value=o.status; document.getElementById('o-notes').value=o.notes||''; document.getElementById('orderDetail').innerHTML=`<strong>${o.name}</strong> · ${o.phone}<br>${o.product} × ${o.qty||1} · ${o.occasion||''}<br><span style="font-size:.75rem;color:var(--muted)">${o.time||''}</span>`; openModal('orderModal'); }
+function updateOrderStatus(){ const status=document.getElementById('o-status').value; const notes=document.getElementById('o-notes').value; let orders=STORE.get('orders')||[]; orders=orders.map(o=>o.id===editingOrderId?{...o,status,notes}:o); STORE.set('orders',orders); closeModal('orderModal'); renderOrders(); renderDashboard(); showToast('Order status updated!'); }
+function deleteOrder(id){ if(!confirm('Delete this order?'))return; STORE.set('orders',(STORE.get('orders')||[]).filter(o=>o.id!==id)); renderOrders(); renderDashboard(); showToast('Order deleted'); }
+
+// ══════════════════════════════════
+// REVIEWS
+// ══════════════════════════════════
+function renderReviews(){
+  const reviews=STORE.get('reviews')||[];
+  const el=document.getElementById('reviewsList');
+  if(!reviews.length){ el.innerHTML='<div class="empty-state"><i class="ti ti-star"></i><p>No reviews yet.</p></div>'; return; }
+  el.innerHTML=[...reviews].reverse().map(r=>`
+    <div class="review-card">
+      <div class="review-card-top">
+        <div>
+          <div style="font-weight:500;color:var(--cream);margin-bottom:4px">${r.name} <span style="font-size:.75rem;color:var(--muted);margin-left:6px">${r.source||''}</span></div>
+          <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+        </div>
+        <span class="status ${r.approved?'status-delivered':'status-pending'}">${r.approved?'Approved':'Pending'}</span>
+      </div>
+      <div class="review-text">"${r.text}"</div>
+      <div class="review-actions">
+        ${!r.approved?`<button class="action-btn btn-approve" onclick="approveReview(${r.id})" title="Approve"><i class="ti ti-check" aria-hidden="true"></i></button>`:''}
+        <button class="action-btn btn-edit" onclick="editReview(${r.id})" title="Edit"><i class="ti ti-edit" aria-hidden="true"></i></button>
+        <button class="action-btn btn-del" onclick="deleteReview(${r.id})" title="Delete"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </div>
+    </div>`).join('');
+}
+
+let editingReviewId=null;
+function openAddReview(){ editingReviewId=null; document.getElementById('reviewModalTitle').textContent='Add Review'; ['r-name','r-text','r-source'].forEach(id=>document.getElementById(id).value=''); document.getElementById('r-rating').value='5'; openModal('reviewModal'); }
+function editReview(id){ editingReviewId=id; const r=(STORE.get('reviews')||[]).find(x=>x.id===id); if(!r)return; document.getElementById('reviewModalTitle').textContent='Edit Review'; document.getElementById('r-name').value=r.name; document.getElementById('r-rating').value=r.rating; document.getElementById('r-text').value=r.text; document.getElementById('r-source').value=r.source||''; openModal('reviewModal'); }
+function saveReview(){ const name=document.getElementById('r-name').value.trim(); const text=document.getElementById('r-text').value.trim(); if(!name||!text){ showToast('Fill name and review text','error'); return; } const rating=parseInt(document.getElementById('r-rating').value); const source=document.getElementById('r-source').value.trim(); let reviews=STORE.get('reviews')||[]; if(editingReviewId){ reviews=reviews.map(r=>r.id===editingReviewId?{...r,name,rating,text,source}:r); showToast('Review updated!'); } else { reviews.push({id:Date.now(),name,rating,text,source,approved:true}); showToast('Review added!'); } STORE.set('reviews',reviews); closeModal('reviewModal'); renderReviews(); renderDashboard(); }
+function approveReview(id){ let reviews=STORE.get('reviews')||[]; reviews=reviews.map(r=>r.id===id?{...r,approved:true}:r); STORE.set('reviews',reviews); renderReviews(); showToast('Review approved!'); }
+function deleteReview(id){ if(!confirm('Delete this review?'))return; STORE.set('reviews',(STORE.get('reviews')||[]).filter(r=>r.id!==id)); renderReviews(); renderDashboard(); showToast('Review deleted'); }
+
+// ══════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════
+function saveSettings(){
+  STORE.set('settings',{
+    name:document.getElementById('s-name').value,
+    phone:document.getElementById('s-phone').value,
+    address:document.getElementById('s-address').value,
+    hours:document.getElementById('s-hours').value,
+    openH:parseInt(document.getElementById('s-open').value),
+    closeH:parseInt(document.getElementById('s-close').value),
+  });
+  showToast('Settings saved!');
+}
+function changePassword(){
+  const cur=document.getElementById('s-curpass').value;
+  const newp=document.getElementById('s-newpass').value;
+  const conf=document.getElementById('s-confpass').value;
+  const creds=STORE.get('credentials');
+  if(cur!==creds.pass){ showToast('Current password incorrect','error'); return; }
+  if(newp!==conf){ showToast('New passwords do not match','error'); return; }
+  if(newp.length<6){ showToast('Password must be at least 6 characters','error'); return; }
+  const email=document.getElementById('s-email').value.trim();
+  STORE.set('credentials',{email,pass:newp});
+  document.getElementById('s-curpass').value=''; document.getElementById('s-newpass').value=''; document.getElementById('s-confpass').value='';
+  showToast('Password updated!');
+}
+function saveNotifSettings(){ STORE.set('notif',{phone:document.getElementById('s-cbphone').value,key:document.getElementById('s-cbkey').value}); showToast('Notification settings saved!'); }
+function exportData(){ const data={cakes:STORE.get('cakes'),orders:STORE.get('orders'),reviews:STORE.get('reviews'),settings:STORE.get('settings')}; const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='karachiwala-data.json'; a.click(); }
+function clearAllData(){ if(!confirm('This will delete ALL orders, reviews and custom cakes. Are you sure?'))return; ['orders','reviews','cakes','settings'].forEach(k=>localStorage.removeItem('kb_'+k)); initData(); renderAll(); showToast('All data cleared'); }
+
+// ══════════════════════════════════
+// MODAL HELPERS
+// ══════════════════════════════════
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',function(e){ if(e.target===this) this.classList.remove('show'); }));
+
+// ══════════════════════════════════
+// TOAST
+// ══════════════════════════════════
+let toastTimer;
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  const icon=t.querySelector('i');
+  document.getElementById('toastMsg').textContent=msg;
+  t.className='toast '+(type==='error'?'error':'success');
+  icon.className=type==='error'?'ti ti-x':'ti ti-check';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ══════════════════════════════════
+// RECEIVE ORDERS FROM MAIN SITE
+// Listen for orders posted via localStorage from the main website
+// ══════════════════════════════════
+window.addEventListener('storage', function(e){
+  if(e.key==='kb_new_order' && e.newValue){
+    try{
+      const order = JSON.parse(e.newValue);
+      const orders = STORE.get('orders')||[];
+      orders.push({...order, id:Date.now(), status:'Pending'});
+      STORE.set('orders', orders);
+      renderAll();
+      showToast('New order received! 🎂');
+    }catch(err){}
+  }
+});
+</script>
+</body>
+</html>
